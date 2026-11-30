@@ -1,35 +1,69 @@
 # sleep-runtime
 
-> An experimental framework for reversible consciousness suspension.
+> A dependency-free reference implementation for reversible operator suspension.
 
-**Status:** Pre-alpha. Operator availability remains an unresolved dependency.
+[![Protocol checks](https://github.com/deusexlumen/sleep-runtime/actions/workflows/checks.yml/badge.svg)](https://github.com/deusexlumen/sleep-runtime/actions/workflows/checks.yml)
 
-## Abstract
+**Status:** Experimental · **Operator availability:** Not guaranteed
 
-Sleep Runtime investigates the controlled suspension and subsequent restoration of a human operator without requiring continuous supervision by that same operator.
+## Problem statement
 
-## Architecture
+An operator may request a temporary suspension of its own execution. However, a successful suspension removes the component responsible for verifying that suspension.
 
-The operator acts as both the runtime controller and the primary observation instrument. This introduces a circular dependency: successful suspension removes the component responsible for verifying successful suspension.
+Existing implementations generally resolve this by introducing an external observer or assuming success in the absence of telemetry. Neither assumption is available to the self-observing runtime.
 
-## Proposed execution model
+See [issue #1](https://github.com/deusexlumen/sleep-runtime/issues/1).
 
-1. Detect declining operator coherence.
-2. Request suspension.
-3. Suspend the operator.
-4. Resume operation.
-5. Investigate why suspension was postponed.
+## Quick start
 
-## Known limitations
+Requires Python 3.10 or later. No dependencies.
 
-- The runtime cannot reliably determine whether the operator is still qualified to operate the runtime.
-- Successful suspension interrupts manual telemetry.
-- No implementation is currently available. The experimental protocol remains under review.
+```sh
+python runtime.py
+python runtime.py --external
+python -m unittest discover -v
+```
+
+The first command simulates an operator attempting to verify its own suspension. The second introduces an independent observer. Both are deterministic simulations; neither suspends the host, the process, or a person.
+
+## Protocol
+
+```mermaid
+stateDiagram-v2
+    [*] --> Active
+    Active --> Pending: request
+    Pending --> Suspended: suspend
+    Suspended --> Active: resume
+```
+
+Verification is a separate operation. An observation attempted by the suspended operator produces an unavailable result, not a negative observation.
+
+### Design invariants
+
+- A suspension request is not evidence of suspension.
+- Missing telemetry is not evidence of success.
+- A resumed operator cannot retrospectively supply contemporaneous observation.
+- External verification establishes the simulated state, not the operator's subjective experience.
+
+## Example
+
+```json
+{"state":null,"observer":"self","result":"unavailable"}
+```
+
+The runtime is operating as specified. Verification is not.
 
 ## Roadmap
 
-Production readiness is blocked by the absence of a well-rested maintainer.
+- [x] Formalize state transitions.
+- [x] Reproduce loss of observability.
+- [x] Introduce an independent observer.
+- [ ] Determine whether an independent observer resolves the original problem or changes the experiment.
+- [ ] Establish production readiness with a rested maintainer.
 
-## License
+## Scope
+
+This repository is an experimental software model, not a sleep tracker or medical device.
 
 MIT.
+
